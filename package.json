@@ -1,0 +1,12 @@
+{
+  "name": "home_inventory",
+  "version": "1.0.0",
+  "description": "Home inventory app with server-side storage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.4"
+  }
+}

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Inventory App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .cancel-btn {
+            background-color: #f44336;
+        }
+        .cancel-btn:hover {
+            background-color: #da190b;
+        }
+        .item-list {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .item {
+            padding: 6px 8px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .item:last-child {
+            border-bottom: none;
+        }
+        .item-info {
+            flex-grow: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+        .item-name {
+            font-weight: bold;
+            font-size: 13px;
+            margin-right: 8px;
+        }
+        .item-details {
+            color: #666;
+            font-size: 12px;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .item-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: nowrap;
+            margin-left: 10px;
+        }
+        .item-actions button {
+            padding: 5px 8px;
+            font-size: 11px;
+        }
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+        .summary-table th, .summary-table td {
+            border: 1px solid #ddd;
+            padding: 4px 6px;
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 1px;
+        }
+        .summary-table th {
+            background-color: #f2f2f2;
+        }
+        .edit-btn {
+            background-color: #2196F3;
+        }
+        .edit-btn:hover {
+            background-color: #0b7dda;
+        }
+        .delete-btn {
+            background-color: #f44336;
+        }
+        .delete-btn:hover {
+            background-color: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <h1>Home Inventory App</h1>
+    
+    <form id="itemForm">
+        <h2 id="formTitle">Add New Item</h2>
+        <label for="name">Name:</label>
+        <input type="text" id="name" required>
+        
+        <label for="room">Room:</label>
+        <select id="room" required>
+            <option value="">Select Room</option>
+            <option value="Living Room">Living Room</option>
+            <option value="Kitchen">Kitchen</option>
+            <option value="Bedroom">Bedroom</option>
+            <option value="Bathroom">Bathroom</option>
+            <option value="Dining Room">Dining Room</option>
+            <option value="Office">Office</option>
+            <option value="Garage">Garage</option>
+            <option value="Basement">Basement</option>
+            <option value="Attic">Attic</option>
+            <option value="Other">Other</option>
+        </select>
+        
+        <label for="category">Category:</label>
+        <select id="category" required>
+            <option value="">Select Category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Furniture">Furniture</option>
+            <option value="Kitchen">Kitchen</option>
+            <option value="Bedroom">Bedroom</option>
+            <option value="Bathroom">Bathroom</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Books">Books</option>
+            <option value="Tools">Tools</option>
+            <option value="Other">Other</option>
+        </select>
+        
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" min="1" required>
+        
+        <label for="notes">Notes (optional):</label>
+        <textarea id="notes" rows="3"></textarea>
+        
+        <button type="submit" id="submitBtn">Add Item</button>
+        <button type="button" id="cancelBtn" class="cancel-btn" style="display: none;">Cancel</button>
+    </form>
+    
+    <button id="toggleItemsBtn" style="margin-top: 20px; margin-bottom: 20px;">Show Items</button>
+    
+    <div id="itemsSection" style="display: none;">
+        <div class="item-list" id="itemList">
+            <!-- Items will be displayed here -->
+        </div>
+    </div>
+    
+    <button id="viewSummaryBtn" style="margin-top: 20px; margin-bottom: 20px;">Show Summary</button>
+    
+    <div id="summarySection" style="display: none;">
+        <h2>All Items Summary</h2>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Room</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody id="summaryTableBody">
+                <!-- Summary rows will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+    
+    <button id="toggleRoomsBtn" style="margin-top: 20px; margin-bottom: 20px;">Manage Rooms</button>
+    
+    <div id="manageRoomsSection" style="display: none;">
+        <h2>Manage Rooms</h2>
+        <form id="roomForm">
+            <label for="roomName">Room Name:</label>
+            <input type="text" id="roomName" required>
+            <button type="submit" id="roomSubmitBtn">Add Room</button>
+            <button type="button" id="roomCancelBtn" class="cancel-btn" style="display: none;">Cancel</button>
+        </form>
+        
+        <div class="item-list" id="roomList">
+            <!-- Rooms will be displayed here -->
+        </div>
+    </div>
+    
+    <button id="toggleCategoriesBtn" style="margin-top: 20px; margin-bottom: 20px;">Manage Categories</button>
+    
+    <div id="manageCategoriesSection" style="display: none;">
+        <h2>Manage Categories</h2>
+        <form id="categoryForm">
+            <label for="categoryName">Category Name:</label>
+            <input type="text" id="categoryName" required>
+            <button type="submit" id="categorySubmitBtn">Add Category</button>
+            <button type="button" id="categoryCancelBtn" class="cancel-btn" style="display: none;">Cancel</button>
+        </form>
+        
+        <div class="item-list" id="categoryList">
+            <!-- Categories will be displayed here -->
+        </div>
+    </div>
+
+    <script>
+        let items = [];
+        let rooms = [];
+        let categories = [];
+        let editingIndex = null;
+        let editingRoomIndex = null;
+        let editingCategoryIndex = null;
+        let summaryVisible = false;
+        let itemsVisible = false;
+
+        const itemForm = document.getElementById('itemForm');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const itemList = document.getElementById('itemList');
+        const summarySection = document.getElementById('summarySection');
+        const summaryTableBody = document.getElementById('summaryTableBody');
+        const roomList = document.getElementById('roomList');
+        const categoryList = document.getElementById('categoryList');
+
+        const toggleItemsBtn = document.getElementById('toggleItemsBtn');
+        const itemsSection = document.getElementById('itemsSection');
+        const toggleRoomsBtn = document.getElementById('toggleRoomsBtn');
+        const manageRoomsSection = document.getElementById('manageRoomsSection');
+        const toggleCategoriesBtn = document.getElementById('toggleCategoriesBtn');
+        const manageCategoriesSection = document.getElementById('manageCategoriesSection');
+
+        const roomForm = document.getElementById('roomForm');
+        const roomSubmitBtn = document.getElementById('roomSubmitBtn');
+        const roomCancelBtn = document.getElementById('roomCancelBtn');
+        const categoryForm = document.getElementById('categoryForm');
+        const categorySubmitBtn = document.getElementById('categorySubmitBtn');
+        const categoryCancelBtn = document.getElementById('categoryCancelBtn');
+
+        async function apiFetch(path, options = {}) {
+            const response = await fetch(path, options);
+            if (!response.ok) {
+                const message = await response.text();
+                throw new Error(message || response.statusText);
+            }
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            }
+            return null;
+        }
+
+        async function loadData() {
+            const data = await apiFetch('/api/data');
+            items = data.items;
+            rooms = data.rooms;
+            categories = data.categories;
+            renderRooms();
+            renderCategories();
+            renderItems();
+            if (summaryVisible) {
+                renderSummary();
+            }
+        }
+
+        function renderItems() {
+            itemList.innerHTML = '';
+            items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'item';
+                itemDiv.innerHTML = `
+                    <div class="item-info">
+                        <span class="item-name">${item.name}</span>
+                        <span class="item-details">Room: ${item.room} | Category: ${item.category} | Quantity: ${item.quantity}${item.notes ? ` | Notes: ${item.notes}` : ''}</span>
+                    </div>
+                `;
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'edit-btn';
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', () => editItem(item.id));
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', () => deleteItem(item.id));
+
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+                itemDiv.appendChild(actions);
+                itemList.appendChild(itemDiv);
+            });
+            if (summaryVisible) renderSummary();
+        }
+
+        function renderRooms() {
+            const roomSelect = document.getElementById('room');
+            roomSelect.innerHTML = '<option value="">Select Room</option>';
+            rooms.forEach(room => {
+                const option = document.createElement('option');
+                option.value = room.name;
+                option.textContent = room.name;
+                roomSelect.appendChild(option);
+            });
+
+            roomList.innerHTML = '';
+            rooms.forEach(room => {
+                const roomDiv = document.createElement('div');
+                roomDiv.className = 'item';
+                roomDiv.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${room.name}</div>
+                    </div>
+                `;
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'edit-btn';
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', () => editRoom(room.id));
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', () => deleteRoom(room.id));
+
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+                roomDiv.appendChild(actions);
+                roomList.appendChild(roomDiv);
+            });
+        }
+
+        function renderCategories() {
+            const categorySelect = document.getElementById('category');
+            categorySelect.innerHTML = '<option value="">Select Category</option>';
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.name;
+                option.textContent = category.name;
+                categorySelect.appendChild(option);
+            });
+
+            categoryList.innerHTML = '';
+            categories.forEach(category => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'item';
+                categoryDiv.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${category.name}</div>
+                    </div>
+                `;
+                const actions = document.createElement('div');
+                actions.className = 'item-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'edit-btn';
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', () => editCategory(category.id));
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', () => deleteCategory(category.id));
+
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+                categoryDiv.appendChild(actions);
+                categoryList.appendChild(categoryDiv);
+            });
+        }
+
+        function renderSummary() {
+            summaryTableBody.innerHTML = '';
+            items.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.room}</td>
+                    <td>${item.category}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.notes || ''}</td>
+                `;
+                summaryTableBody.appendChild(row);
+            });
+        }
+
+        function resetForm() {
+            itemForm.reset();
+            editingIndex = null;
+            formTitle.textContent = 'Add New Item';
+            submitBtn.textContent = 'Add Item';
+            cancelBtn.style.display = 'none';
+        }
+
+        itemForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const room = document.getElementById('room').value;
+            const category = document.getElementById('category').value;
+            const quantity = parseInt(document.getElementById('quantity').value, 10);
+            const notes = document.getElementById('notes').value.trim();
+
+            const payload = { name, room, category, quantity, notes };
+            if (!editingIndex) {
+                await apiFetch('/api/items', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } else {
+                await apiFetch(`/api/items/${editingIndex}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            }
+
+            await loadData();
+            resetForm();
+        });
+
+        cancelBtn.addEventListener('click', resetForm);
+
+        function resetRoomForm() {
+            document.getElementById('roomName').value = '';
+            editingRoomIndex = null;
+            roomSubmitBtn.textContent = 'Add Room';
+            roomCancelBtn.style.display = 'none';
+        }
+
+        roomForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const roomName = document.getElementById('roomName').value.trim();
+            if (!roomName) return;
+
+            if (!editingRoomIndex) {
+                await apiFetch('/api/rooms', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: roomName })
+                });
+            } else {
+                await apiFetch(`/api/rooms/${editingRoomIndex}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: roomName })
+                });
+            }
+            await loadData();
+            resetRoomForm();
+        });
+
+        roomCancelBtn.addEventListener('click', resetRoomForm);
+
+        function resetCategoryForm() {
+            document.getElementById('categoryName').value = '';
+            editingCategoryIndex = null;
+            categorySubmitBtn.textContent = 'Add Category';
+            categoryCancelBtn.style.display = 'none';
+        }
+
+        categoryForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const categoryName = document.getElementById('categoryName').value.trim();
+            if (!categoryName) return;
+
+            if (!editingCategoryIndex) {
+                await apiFetch('/api/categories', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: categoryName })
+                });
+            } else {
+                await apiFetch(`/api/categories/${editingCategoryIndex}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: categoryName })
+                });
+            }
+            await loadData();
+            resetCategoryForm();
+        });
+
+        categoryCancelBtn.addEventListener('click', resetCategoryForm);
+
+        function editItem(id) {
+            const item = items.find(entry => entry.id === id);
+            if (!item) return;
+            document.getElementById('name').value = item.name;
+            document.getElementById('room').value = item.room;
+            document.getElementById('category').value = item.category;
+            document.getElementById('quantity').value = item.quantity;
+            document.getElementById('notes').value = item.notes;
+
+            editingIndex = id;
+            formTitle.textContent = 'Edit Item';
+            submitBtn.textContent = 'Update Item';
+            cancelBtn.style.display = 'inline-block';
+        }
+
+        async function deleteItem(id) {
+            if (!confirm('Are you sure you want to delete this item?')) return;
+            await apiFetch(`/api/items/${id}`, { method: 'DELETE' });
+            await loadData();
+        }
+
+        function editRoom(id) {
+            const room = rooms.find(entry => entry.id === id);
+            if (!room) return;
+            document.getElementById('roomName').value = room.name;
+            editingRoomIndex = id;
+            roomSubmitBtn.textContent = 'Update Room';
+            roomCancelBtn.style.display = 'inline-block';
+        }
+
+        async function deleteRoom(id) {
+            if (!confirm('Are you sure you want to delete this room? Items using this room will keep the old name.')) return;
+            await apiFetch(`/api/rooms/${id}`, { method: 'DELETE' });
+            await loadData();
+        }
+
+        function editCategory(id) {
+            const category = categories.find(entry => entry.id === id);
+            if (!category) return;
+            document.getElementById('categoryName').value = category.name;
+            editingCategoryIndex = id;
+            categorySubmitBtn.textContent = 'Update Category';
+            categoryCancelBtn.style.display = 'inline-block';
+        }
+
+        async function deleteCategory(id) {
+            if (!confirm('Are you sure you want to delete this category? Items using this category will keep the old name.')) return;
+            await apiFetch(`/api/categories/${id}`, { method: 'DELETE' });
+            await loadData();
+        }
+
+        toggleItemsBtn.addEventListener('click', function () {
+            if (!itemsVisible) {
+                itemsSection.style.display = 'block';
+                toggleItemsBtn.textContent = 'Hide Items';
+                itemsVisible = true;
+            } else {
+                itemsSection.style.display = 'none';
+                toggleItemsBtn.textContent = 'Show Items';
+                itemsVisible = false;
+            }
+        });
+
+        toggleRoomsBtn.addEventListener('click', function () {
+            if (manageRoomsSection.style.display === 'none') {
+                manageRoomsSection.style.display = 'block';
+                toggleRoomsBtn.textContent = 'Hide Rooms Management';
+            } else {
+                manageRoomsSection.style.display = 'none';
+                toggleRoomsBtn.textContent = 'Manage Rooms';
+            }
+        });
+
+        toggleCategoriesBtn.addEventListener('click', function () {
+            if (manageCategoriesSection.style.display === 'none') {
+                manageCategoriesSection.style.display = 'block';
+                toggleCategoriesBtn.textContent = 'Hide Categories Management';
+            } else {
+                manageCategoriesSection.style.display = 'none';
+                toggleCategoriesBtn.textContent = 'Manage Categories';
+            }
+        });
+
+        const viewSummaryBtn = document.getElementById('viewSummaryBtn');
+        viewSummaryBtn.addEventListener('click', function () {
+            if (!summaryVisible) {
+                summarySection.style.display = 'block';
+                viewSummaryBtn.textContent = 'Hide Summary';
+                summaryVisible = true;
+                renderSummary();
+            } else {
+                summarySection.style.display = 'none';
+                viewSummaryBtn.textContent = 'Show Summary';
+                summaryVisible = false;
+            }
+        });
+
+        loadData();
+    </script>
+</body>
+</html>

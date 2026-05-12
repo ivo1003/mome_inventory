@@ -1,0 +1,26 @@
+{
+  "items": [],
+  "rooms": [
+    { "id": "room-living", "name": "Living Room" },
+    { "id": "room-kitchen", "name": "Kitchen" },
+    { "id": "room-bedroom", "name": "Bedroom" },
+    { "id": "room-bathroom", "name": "Bathroom" },
+    { "id": "room-dining", "name": "Dining Room" },
+    { "id": "room-office", "name": "Office" },
+    { "id": "room-garage", "name": "Garage" },
+    { "id": "room-basement", "name": "Basement" },
+    { "id": "room-attic", "name": "Attic" },
+    { "id": "room-other", "name": "Other" }
+  ],
+  "categories": [
+    { "id": "cat-electronics", "name": "Electronics" },
+    { "id": "cat-furniture", "name": "Furniture" },
+    { "id": "cat-kitchen", "name": "Kitchen" },
+    { "id": "cat-bedroom", "name": "Bedroom" },
+    { "id": "cat-bathroom", "name": "Bathroom" },
+    { "id": "cat-clothing", "name": "Clothing" },
+    { "id": "cat-books", "name": "Books" },
+    { "id": "cat-tools", "name": "Tools" },
+    { "id": "cat-other", "name": "Other" }
+  ]
+}
